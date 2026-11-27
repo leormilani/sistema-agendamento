@@ -3,7 +3,7 @@
 Aplicação web desenvolvida em **Angular** (Standalone Components) para consulta de serviços e profissionais, agendamento online com validação automática de conflito de horários e gestão de atendimentos com estado reativo e persistência local.
 
 > **Deploy ao vivo:** https://sistema-agendamento-ivory.vercel.app  
-> **Repositório:** `[Adicionar link do GitHub aqui]`
+> **Repositório:** https://github.com/leormilani/sistema-agendamento
 
 ---
 
