@@ -1,59 +1,75 @@
-# SistemaAgendamento
+# AgendaPro — Sistema de Agendamento de Consultas e Serviços
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Aplicação web desenvolvida em **Angular** (Standalone Components) para consulta de serviços e profissionais, agendamento online com validação automática de conflito de horários e gestão de atendimentos com estado reativo e persistência local.
 
-## Development server
+> **Deploy ao vivo:** `[Adicionar link da Vercel aqui]`  
+> **Repositório:** `[Adicionar link do GitHub aqui]`
 
-To start a local development server, run:
+---
 
-```bash
-ng serve
-```
+## Destaques Técnicos
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+* **Estado Reativo com Angular Signals:** Uso de `signal`, `computed` e `effect` nos serviços de domínio (`ServicosService` e `AgendamentoService`) para atualizar contadores, filtros, disponibilidades e persistência sem recarregamentos manuais.
+* **Prevenção de Conflitos de Horário:** Cálculo dinâmico dos horários ocupados por profissional e data para atendimentos com status `Confirmado`, bloqueando vagas já reservadas e liberando-as automaticamente caso um agendamento seja cancelado.
+* **Formulários Reativos com Validação:** Coleta de dados do cliente/paciente via `ReactiveFormsModule`, `FormBuilder` e `Validators`, com feedback visual e geração de número de protocolo (`AGD-...`).
+* **Arquitetura Modular por Feature & Core:** Separação entre modelos e serviços de domínio (`src/app/core/`) e funcionalidades da aplicação (`src/app/features/servicos`, `src/app/features/agendar` e `src/app/features/meus-agendamentos`).
+* **Persistência em `localStorage`:** Sincronização automática das reservas no navegador, incluindo opção para restaurar os dados de demonstração.
 
-## Code scaffolding
+---
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Funcionalidades
 
-```bash
-ng generate component component-name
-```
+1. **Serviços e Profissionais (`/servicos`)**
+   * Busca por nome do serviço, descrição, categoria ou profissional.
+   * Filtro rápido por categoria (`Clínica Geral`, `Odontologia`, `Consultoria`, `Estética & Bem-Estar`).
+   * Exibição de duração, valor de referência, profissionais habilitados e atalho direto para agendamento.
+2. **Novo Agendamento (`/agendar` e `/agendar/:servicoId`)**
+   * Pré-seleção do serviço quando acessado a partir do catálogo.
+   * Seleção de profissional compatível, data mínima atual e grade interativa de horários livres e ocupados.
+   * Formulário reativo com validação de campos obrigatórios e tela de confirmação com protocolo.
+3. **Painel de Agendamentos (`/meus-agendamentos`)**
+   * Indicadores em tempo real de agendamentos **Confirmados**, **Concluídos** e **Cancelados**.
+   * Busca por protocolo, cliente, serviço, profissional ou data, além de filtro por status.
+   * Ações para concluir atendimentos ou cancelar reservas.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
 
-```bash
-ng generate --help
-```
+## Stack Utilizada
 
-## Building
+* **Framework:** Angular (Standalone Components)
+* **Linguagem:** TypeScript
+* **Reatividade & Formulários:** Angular Signals & Reactive Forms
+* **Roteamento:** Angular Router
+* **Estilização:** CSS3 (Grid, Flexbox e layout responsivo)
 
-To build the project run:
+---
 
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
+## Como Executar Localmente
 
 ```bash
-ng e2e
+# 1. Clone o repositório
+git clone [URL_DO_REPOSITORIO]
+
+# 2. Entre na pasta do projeto
+cd sistema-agendamento
+
+# 3. Instale as dependências
+npm install
+
+# 4. Inicie o servidor de desenvolvimento
+npm start
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Acesse `http://localhost:4200` no navegador. Para gerar o *build* de produção:
 
-## Additional Resources
+```bash
+npx ng build
+```
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+---
+
+## Melhorias Futuras
+
+* Integração com API REST ou banco de dados para multiusuário e sincronização em nuvem.
+* Regras de antecedência mínima e duração variável por slot na grade de horários.
+* Exportação de comprovante ou agenda diária em PDF/CSV.

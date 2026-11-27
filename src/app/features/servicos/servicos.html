@@ -1,0 +1,73 @@
+<section class="page-header">
+  <div>
+    <h1>Consultas e Serviços Disponíveis</h1>
+    <p class="subtitle">
+      Escolha a especialidade, confira a duração e o valor de referência e reserve seu horário online.
+    </p>
+  </div>
+</section>
+
+<section class="filters-bar">
+  <input
+    type="search"
+    class="search-input"
+    placeholder="Buscar por serviço, especialidade ou profissional..."
+    [value]="busca()"
+    (input)="busca.set($any($event.target).value)"
+  />
+
+  <div class="category-pills" role="group" aria-label="Filtrar por categoria">
+    @for (cat of categorias; track cat) {
+      <button
+        type="button"
+        class="pill-btn"
+        [class.pill-btn--active]="categoriaSelecionada() === cat"
+        (click)="categoriaSelecionada.set(cat)"
+      >
+        {{ cat }}
+      </button>
+    }
+  </div>
+</section>
+
+@if (servicosFiltrados().length === 0) {
+  <div class="empty-state">
+    <p>Nenhum serviço encontrado para os filtros informados.</p>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      (click)="busca.set(''); categoriaSelecionada.set('Todas')"
+    >
+      Limpar filtros
+    </button>
+  </div>
+} @else {
+  <section class="services-grid">
+    @for (servico of servicosFiltrados(); track servico.id) {
+      <article class="service-card">
+        <div class="service-card__top">
+          <span class="tag">{{ servico.categoria }}</span>
+          <span class="duration">{{ servico.duracaoMinutos }} min</span>
+        </div>
+
+        <h2 class="service-card__title">{{ servico.nome }}</h2>
+        <p class="service-card__desc">{{ servico.descricao }}</p>
+
+        <p class="service-card__pro">
+          <strong>Profissional(is):</strong> {{ nomesProfissionais(servico) }}
+        </p>
+
+        <div class="service-card__footer">
+          <div class="price-box">
+            <span class="price-label">Valor</span>
+            <strong class="price-value">{{ formatarMoeda(servico.preco) }}</strong>
+          </div>
+
+          <a [routerLink]="['/agendar', servico.id]" class="btn btn--primary">
+            Agendar horário
+          </a>
+        </div>
+      </article>
+    }
+  </section>
+}

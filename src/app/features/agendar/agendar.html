@@ -1,0 +1,202 @@
+<section class="page-header">
+  <div>
+    <h1>Agendar Atendimento</h1>
+    <p class="subtitle">
+      Selecione o serviço, escolha um horário livre na agenda do profissional e preencha seus dados.
+    </p>
+  </div>
+</section>
+
+@if (agendamentoConfirmado(); as confirmado) {
+  <div class="confirmation-card">
+    <span class="confirmation-badge">Agendamento Confirmado</span>
+    <h2>Reserva realizada com sucesso!</h2>
+    <p class="protocol-box">
+      Protocolo: <strong>{{ confirmado.protocolo }}</strong>
+    </p>
+
+    <div class="summary-grid">
+      <div>
+        <span class="label">Serviço</span>
+        <strong>{{ confirmado.servicoNome }}</strong>
+      </div>
+      <div>
+        <span class="label">Profissional</span>
+        <strong>{{ confirmado.profissionalNome }}</strong>
+      </div>
+      <div>
+        <span class="label">Data e Horário</span>
+        <strong>{{ confirmado.data }} às {{ confirmado.horario }}</strong>
+      </div>
+      <div>
+        <span class="label">Cliente / Paciente</span>
+        <strong>{{ confirmado.clienteNome }}</strong>
+      </div>
+    </div>
+
+    <div class="confirmation-actions">
+      <a routerLink="/meus-agendamentos" class="btn btn--primary">
+        Ver meus agendamentos
+      </a>
+      <button type="button" class="btn btn--secondary" (click)="novoAgendamento()">
+        Fazer novo agendamento
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="booking-layout">
+    <!-- Coluna 1: Serviço, Profissional, Data e Horário -->
+    <div class="card">
+      <h2 class="card-title">1. Serviço, Data e Horário</h2>
+
+      <div class="form-group">
+        <label for="servico">Serviço / Consulta</label>
+        <select
+          id="servico"
+          class="form-control"
+          [value]="servicoSelecionadoId()"
+          (change)="selecionarServico($any($event.target).value)"
+        >
+          @for (srv of servicosService.servicos(); track srv.id) {
+            <option [value]="srv.id">
+              {{ srv.nome }} ({{ srv.duracaoMinutos }} min — {{ formatarMoeda(srv.preco) }})
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="profissional">Profissional</label>
+          <select
+            id="profissional"
+            class="form-control"
+            [value]="profissionalSelecionadoId()"
+            (change)="selecionarProfissional($any($event.target).value)"
+          >
+            @for (pro of profissionaisDisponiveis(); track pro.id) {
+              <option [value]="pro.id">{{ pro.nome }} — {{ pro.especialidade }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="data">Data do Atendimento</label>
+          <input
+            id="data"
+            type="date"
+            class="form-control"
+            [min]="dataMinima"
+            [value]="dataSelecionada()"
+            (change)="alterarData($any($event.target).value)"
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="slots-header">
+          <label>Horários Disponíveis</label>
+          <span class="slots-legend">
+            <span class="dot dot--free"></span> Livre
+            <span class="dot dot--busy"></span> Ocupado
+          </span>
+        </div>
+
+        <div class="slots-grid">
+          @for (hora of servicosService.horariosBase; track hora) {
+            @let ocupado = horariosOcupadosNoDia().includes(hora);
+            <button
+              type="button"
+              class="slot-btn"
+              [class.slot-btn--selected]="horarioSelecionado() === hora"
+              [class.slot-btn--busy]="ocupado"
+              [disabled]="ocupado"
+              (click)="selecionarHorario(hora)"
+            >
+              {{ hora }}
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (servicoAtual(); as srv) {
+        <div class="service-summary-box">
+          <div>
+            <strong>{{ srv.nome }}</strong>
+            <p>{{ srv.descricao }}</p>
+          </div>
+          <div class="service-summary-meta">
+            <span>Duração: {{ srv.duracaoMinutos }} min</span>
+            <strong>{{ formatarMoeda(srv.preco) }}</strong>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Coluna 2: Dados do Cliente -->
+    <form class="card" [formGroup]="form" (ngSubmit)="confirmarAgendamento()" novalidate>
+      <h2 class="card-title">2. Dados do Cliente / Paciente</h2>
+
+      <div class="form-group">
+        <label for="clienteNome">Nome completo *</label>
+        <input
+          id="clienteNome"
+          type="text"
+          class="form-control"
+          placeholder="Ex.: João Pedro Almeida"
+          formControlName="clienteNome"
+        />
+        @if (form.controls.clienteNome.touched && form.controls.clienteNome.invalid) {
+          <small class="error-text">Informe seu nome completo (mínimo 3 caracteres).</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="clienteTelefone">Telefone / WhatsApp *</label>
+        <input
+          id="clienteTelefone"
+          type="tel"
+          class="form-control"
+          placeholder="(14) 99999-9999"
+          formControlName="clienteTelefone"
+        />
+        @if (form.controls.clienteTelefone.touched && form.controls.clienteTelefone.invalid) {
+          <small class="error-text">Informe um telefone válido com DDD.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="clienteEmail">E-mail *</label>
+        <input
+          id="clienteEmail"
+          type="email"
+          class="form-control"
+          placeholder="nome@exemplo.com"
+          formControlName="clienteEmail"
+        />
+        @if (form.controls.clienteEmail.touched && form.controls.clienteEmail.invalid) {
+          <small class="error-text">Informe um endereço de e-mail válido.</small>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="observacoes">Observações (opcional)</label>
+        <textarea
+          id="observacoes"
+          rows="3"
+          class="form-control"
+          placeholder="Sintomas, convênio, preferência de contato ou detalhes do serviço..."
+          formControlName="observacoes"
+        ></textarea>
+      </div>
+
+      @if (erroAgendamento()) {
+        <div class="alert-error">{{ erroAgendamento() }}</div>
+      }
+
+      <button type="submit" class="btn btn--primary btn--full">
+        Confirmar Agendamento
+      </button>
+    </form>
+  </div>
+}

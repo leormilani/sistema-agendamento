@@ -1,0 +1,115 @@
+<section class="page-header page-header--row">
+  <div>
+    <h1>Painel de Agendamentos</h1>
+    <p class="subtitle">
+      Acompanhe reservas, conclua atendimentos ou cancele horários (cancelamentos liberam a vaga na agenda).
+    </p>
+  </div>
+
+  <div class="header-actions">
+    <button type="button" class="btn btn--secondary" (click)="restaurarExemplos()">
+      Restaurar exemplos
+    </button>
+    <a routerLink="/agendar" class="btn btn--primary">+ Novo agendamento</a>
+  </div>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card">
+    <span class="stat-label">Confirmados</span>
+    <strong class="stat-value stat-value--blue">{{ agendamentoService.totalConfirmados() }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Concluídos</span>
+    <strong class="stat-value stat-value--green">{{ agendamentoService.totalConcluidos() }}</strong>
+  </div>
+  <div class="stat-card">
+    <span class="stat-label">Cancelados</span>
+    <strong class="stat-value stat-value--red">{{ agendamentoService.totalCancelados() }}</strong>
+  </div>
+</section>
+
+<section class="toolbar">
+  <input
+    type="search"
+    class="search-input"
+    placeholder="Buscar por protocolo, cliente, serviço, profissional ou data..."
+    [value]="termoBusca()"
+    (input)="termoBusca.set($any($event.target).value)"
+  />
+
+  <div class="status-pills">
+    @for (st of statusOpcoes; track st) {
+      <button
+        type="button"
+        class="pill-btn"
+        [class.pill-btn--active]="filtroStatus() === st"
+        (click)="filtroStatus.set(st)"
+      >
+        {{ st }}
+      </button>
+    }
+  </div>
+</section>
+
+@if (agendamentosFiltrados().length === 0) {
+  <div class="empty-state">
+    <p>Nenhum agendamento encontrado com os filtros atuais.</p>
+    <button
+      type="button"
+      class="btn btn--secondary"
+      (click)="filtroStatus.set('Todos'); termoBusca.set('')"
+    >
+      Limpar filtros
+    </button>
+  </div>
+} @else {
+  <section class="appointments-list">
+    @for (item of agendamentosFiltrados(); track item.id) {
+      <article class="appointment-card">
+        <div class="appointment-main">
+          <div class="appointment-top">
+            <span class="protocol">{{ item.protocolo }}</span>
+            <span
+              class="status-badge"
+              [class.status-badge--confirmed]="item.status === 'Confirmado'"
+              [class.status-badge--done]="item.status === 'Concluído'"
+              [class.status-badge--canceled]="item.status === 'Cancelado'"
+            >
+              {{ item.status }}
+            </span>
+          </div>
+
+          <h2 class="appointment-title">{{ item.servicoNome }}</h2>
+          <p class="appointment-meta">
+            <strong>Profissional:</strong> {{ item.profissionalNome }} ·
+            <strong>Data:</strong> {{ item.data }} às <strong>{{ item.horario }}</strong>
+          </p>
+          <p class="appointment-client">
+            <strong>Cliente:</strong> {{ item.clienteNome }} · {{ item.clienteTelefone }} ·
+            {{ item.clienteEmail }}
+          </p>
+
+          @if (item.observacoes) {
+            <p class="appointment-obs">“{{ item.observacoes }}”</p>
+          }
+        </div>
+
+        <div class="appointment-side">
+          <strong class="appointment-price">{{ formatarMoeda(item.valor) }}</strong>
+
+          @if (item.status === 'Confirmado') {
+            <div class="appointment-actions">
+              <button type="button" class="btn btn--success" (click)="concluir(item.id)">
+                Concluir
+              </button>
+              <button type="button" class="btn btn--danger" (click)="cancelar(item.id)">
+                Cancelar
+              </button>
+            </div>
+          }
+        </div>
+      </article>
+    }
+  </section>
+}
