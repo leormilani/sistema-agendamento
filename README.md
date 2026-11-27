@@ -48,7 +48,7 @@ Aplicação web desenvolvida em **Angular** (Standalone Components) para consult
 
 ```bash
 # 1. Clone o repositório
-git clone [URL_DO_REPOSITORIO]
+git clone https://sistema-agendamento-ivory.vercel.app
 
 # 2. Entre na pasta do projeto
 cd sistema-agendamento
